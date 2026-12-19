@@ -1,0 +1,8 @@
+[
+  { "size": 3, "priceCents": 150, "priceRial": 120000, "aspect": "217 / 739", "neck": 50, "side": 20, "base": 8 },
+  { "size": 5, "priceCents": 200, "priceRial": 180000, "aspect": "213 / 917", "neck": 43, "side": 18, "base": 7 },
+  { "size": 10, "priceCents": 300, "priceRial": 250000, "aspect": "212 / 1105", "neck": 35, "side": 16, "base": 6 },
+  { "size": 30, "priceCents": 500, "priceRial": 500000, "aspect": "1024 / 1536", "neck": 35, "side": 21, "base": 18 },
+  { "size": 50, "priceCents": 750, "priceRial": 750000, "aspect": "1086 / 1448", "neck": 31, "side": 24, "base": 12 },
+  { "size": 100, "priceCents": 1000, "priceRial": 1100000, "aspect": "1086 / 1448", "neck": 29, "side": 24, "base": 15 }
+]
