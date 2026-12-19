@@ -2,7 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { readCatalog, saveCatalog } from "@/lib/catalog";
+import { BlobPreconditionFailedError } from "@vercel/blob";
+import { CatalogConflict, needsStorage, readCatalog, saveCatalog } from "@/lib/catalog";
 import { createSession, endSession, signedIn, validCredentials } from "./session";
 
 export async function login(_: string, form: FormData) {
@@ -20,14 +21,15 @@ export async function logout() {
 
 export async function changeEssence(form: FormData) {
   if (!(await signedIn())) redirect("/admin");
+  if (needsStorage) return "Connect a private Blob store to this Vercel project and redeploy.";
   const operation = form.get("operation");
   if (operation !== "add" && operation !== "edit" && operation !== "remove") {
     return "Invalid operation.";
   }
 
   try {
-    // Keep the read/check/write synchronous for this single-process JSON store.
-    const items = readCatalog();
+    const catalog = await readCatalog();
+    const { items } = catalog;
     const index = items.findIndex((item) => JSON.stringify(item) === form.get("original"));
     if (operation !== "add" && index < 0) {
       return "This essence has changed. Reload the page before editing.";
@@ -53,9 +55,13 @@ export async function changeEssence(form: FormData) {
       if (operation === "add") items.push(item);
       else items[index] = item;
     }
-    saveCatalog(items);
-  } catch {
-    return "Could not save the catalog. Check the server’s file permissions.";
+    await saveCatalog(catalog);
+  } catch (error) {
+    if (error instanceof CatalogConflict || error instanceof BlobPreconditionFailedError) {
+      return "The catalog changed during this edit. Reload and try again.";
+    }
+    console.error("Catalog save failed:", error instanceof Error ? error.name : "Unknown error");
+    return "Could not save the catalog. Check storage access and try again.";
   }
   revalidatePath("/");
   revalidatePath("/admin");

@@ -94,7 +94,7 @@ function Editor({ edit, close }: { edit: Edit; close: (message?: string) => void
   );
 }
 
-export function Catalog({ items }: { items: Essence[] }) {
+export function Catalog({ items, readOnly }: { items: Essence[]; readOnly: boolean }) {
   const [edit, setEdit] = useState<Edit | null>(null);
   const [message, setMessage] = useState("");
   return (
@@ -107,8 +107,14 @@ export function Catalog({ items }: { items: Essence[] }) {
       </div>
       <div className="mt-9 flex items-center justify-between">
         <h1 className="mt-0 text-3xl sm:text-4xl">Essences</h1>
-        <Button onClick={() => setEdit({ operation: "add" })}><Plus size={16} />Add essence</Button>
+        <Button disabled={readOnly} onClick={() => setEdit({ operation: "add" })}><Plus size={16} />Add essence</Button>
       </div>
+      {readOnly && (
+        <p role="alert" className="mt-4 rounded-lg bg-amber-50 p-4 text-amber-950">
+          This catalog is read-only. In Vercel, connect a private Blob store to this
+          project’s deployment environment, then redeploy to enable editing.
+        </p>
+      )}
       <p role="status" className="my-1 min-h-6 text-sm">{message}</p>
       <ul className="divide-y divide-border rounded-2xl border border-border bg-background">
         {!items.length && <li className="p-6 text-center">No essences yet.</li>}
@@ -123,11 +129,11 @@ export function Catalog({ items }: { items: Essence[] }) {
               </p>
             </div>
             <div className="flex gap-2">
-              <Button variant="outline" aria-label={`Edit ${item.nameEn}`} className="px-3"
+              <Button disabled={readOnly} variant="outline" aria-label={`Edit ${item.nameEn}`} className="px-3"
                 onClick={() => setEdit({ operation: "edit", item })}>
                 <Pencil size={16} /><span className="hidden sm:inline">Edit</span>
               </Button>
-              <Button variant="outline" aria-label={`Remove ${item.nameEn}`} className="px-3 text-red-800"
+              <Button disabled={readOnly} variant="outline" aria-label={`Remove ${item.nameEn}`} className="px-3 text-red-800"
                 onClick={() => setEdit({ operation: "remove", item })}>
                 <Trash2 size={16} /><span className="hidden sm:inline">Remove</span>
               </Button>

@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
-import { readCatalog } from "@/lib/catalog";
+import { needsStorage, readCatalog } from "@/lib/catalog";
 import { signedIn } from "./session";
 import { Catalog, SignIn } from "./panel";
 
@@ -12,7 +12,8 @@ export const metadata = {
 async function AdminContent() {
   await connection();
   if (!(await signedIn())) return <SignIn />;
-  return <Catalog items={readCatalog()} />;
+  const { items } = await readCatalog();
+  return <Catalog items={items} readOnly={needsStorage} />;
 }
 
 export default function AdminPage() {

@@ -5,7 +5,7 @@ import PerfumeMaker from "./perfume-maker";
 
 async function Storefront() {
   await connection();
-  const essences = readCatalog();
+  const { items: essences } = await readCatalog();
   if (!essences.length) {
     return (
       <div className="grid min-h-dvh place-content-center gap-2 text-center">
