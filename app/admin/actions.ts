@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { BlobPreconditionFailedError } from "@vercel/blob";
+import { toRials } from "@/lib/prices";
 import { CatalogConflict, needsStorage, readCatalog, saveCatalog } from "@/lib/catalog";
 import { createSession, endSession, signedIn, validCredentials } from "./session";
 
@@ -39,8 +40,8 @@ export async function changeEssence(form: FormData) {
     } else {
       const nameEn = String(form.get("nameEn") ?? "").trim();
       const nameFa = String(form.get("nameFa") ?? "").trim();
-      const usd = String(form.get("usd") ?? "");
-      const rial = String(form.get("rial") ?? "");
+      const aed = String(form.get("aed") ?? "");
+      const toman = String(form.get("toman") ?? "");
       if ([nameEn, nameFa].some((name) => !name || name.length > 32 || /\p{Cc}/u.test(name))) {
         return "Enter both names, using 1 to 32 characters each.";
       }
@@ -48,10 +49,10 @@ export async function changeEssence(form: FormData) {
           (item.nameEn.toLowerCase() === nameEn.toLowerCase() || item.nameFa === nameFa))) {
         return "An essence with that English or Persian name already exists.";
       }
-      if (!/^\d{1,8}(\.\d{1,2})?$/.test(usd) || !/^\d{1,11}$/.test(rial)) {
-        return "Enter a non-negative USD price and a whole number of rials.";
+      if (!/^\d{1,8}(\.\d{1,2})?$/.test(aed) || !/^\d{1,10}(\.\d)?$/.test(toman)) {
+        return "Use non-negative prices with up to two decimal places for AED and one for Toman.";
       }
-      const item = { nameEn, nameFa, pricePerMlCents: Math.round(Number(usd) * 100), pricePerMlRial: Number(rial) };
+      const item = { nameEn, nameFa, pricePerMlFils: Math.round(Number(aed) * 100), pricePerMlRial: toRials(Number(toman)) };
       if (operation === "add") items.push(item);
       else items[index] = item;
     }

@@ -13,7 +13,7 @@
     "green": "Green", "red": "Red", "black": "Black", "blue": "Blue",
     "purple": "Purple", "pink": "Pink", "orange": "Orange", "yellow": "Yellow"
   },
-  "unitPrice": "{{price}} / ml",
+  "unitPrice": "AED / ml",
   "bottleType": "Bottle",
   "progress": "Perfume creation progress",
   "preview": "Glass preview",

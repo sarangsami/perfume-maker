@@ -4,6 +4,7 @@ import { useActionState, useEffect, useRef, useState } from "react";
 import { LogOut, Pencil, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { Essence } from "@/lib/catalog";
+import { formatAED, toToman } from "@/lib/prices";
 import { changeEssence, login, logout } from "./actions";
 
 const field = "mt-1 block w-full rounded-lg border border-border bg-white px-3 py-2.5 font-normal outline-primary";
@@ -72,13 +73,21 @@ function Editor({ edit, close }: { edit: Edit; close: (message?: string) => void
             <label>Persian name
               <input lang="fa" dir="rtl" className={field} name="nameFa" defaultValue={item?.nameFa} maxLength={32} required />
             </label>
-            <label>Price per ml (USD)
-              <input className={field} name="usd" type="number" step="0.01" min="0" max="99999999.99"
-                defaultValue={item && (item.pricePerMlCents / 100).toFixed(2)} required />
+            <label>Price per ml
+              <span className="mt-1 flex items-center gap-3 rounded-lg border border-border bg-white px-3 focus-within:ring-2 focus-within:ring-primary">
+                <span className="text-sm">AED</span>
+                <input className="min-w-0 flex-1 py-2.5 font-normal outline-none" name="aed" type="number"
+                  inputMode="decimal" step="0.01" min="0" max="99999999.99" placeholder="0.00"
+                  defaultValue={item && (item.pricePerMlFils / 100).toFixed(2)} required />
+              </span>
             </label>
-            <label>Price per ml (IRR)
-              <input className={field} name="rial" type="number" step="1" min="0" max="99999999999"
-                defaultValue={item?.pricePerMlRial} required />
+            <label>Price per ml
+              <span className="mt-1 flex items-center gap-3 rounded-lg border border-border bg-white px-3 focus-within:ring-2 focus-within:ring-primary">
+                <span className="text-sm">Toman</span>
+                <input className="min-w-0 flex-1 py-2.5 font-normal outline-none" name="toman" type="number"
+                  inputMode="decimal" step="0.1" min="0" max="9999999999.9" placeholder="0"
+                  defaultValue={item && toToman(item.pricePerMlRial)} required />
+              </span>
             </label>
           </>
         )}
@@ -124,8 +133,9 @@ export function Catalog({ items, readOnly }: { items: Essence[]; readOnly: boole
               <p className="wrap-anywhere text-lg">
                 {item.nameEn} · <bdi lang="fa" dir="rtl">{item.nameFa}</bdi>
               </p>
-              <p className="text-sm font-normal text-[#536258]">
-                ${(item.pricePerMlCents / 100).toFixed(2)} / ml · {item.pricePerMlRial.toLocaleString("en-US")} IRR / ml
+              <p className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm font-normal tabular-nums text-[#536258]">
+                <span>{formatAED(item.pricePerMlFils)} / ml</span>
+                <span>{toToman(item.pricePerMlRial).toLocaleString("en-US")} Toman / ml</span>
               </p>
             </div>
             <div className="flex gap-2">

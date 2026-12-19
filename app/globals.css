@@ -409,6 +409,11 @@ h1 {
   font-variant-numeric: tabular-nums;
 }
 
+.amount .total-price {
+  margin-block: clamp(20px, 3.5dvh, 32px) clamp(10px, 2dvh, 20px);
+  padding-top: clamp(16px, 2.5dvh, 24px);
+}
+
 .ticks {
   display: flex;
   justify-content: space-between;
@@ -631,18 +636,25 @@ h1 {
 }
 
 .essences .choice {
-  min-width: 114px;
-  gap: 6px;
+  min-width: 136px;
+  gap: 9px;
+}
+
+.essence-price {
+  display: grid;
+  justify-items: center;
+  width: 90%;
+  border-top: 1px solid var(--color-border);
+  padding-top: 9px;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.35;
 }
 
 .essences .choice small {
   font-size: 12px;
   color: #536258;
   font-weight: 550;
-}
-
-main[lang="fa"] .essences .choice {
-  min-width: 136px;
 }
 
 main:lang(en), main :lang(en) {

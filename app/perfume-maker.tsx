@@ -12,6 +12,7 @@ import { FillingPump, MixedLiquid } from "@/components/filling-pump";
 import { BottleLabel } from "@/components/bottle-label";
 import { FullscreenButton } from "@/components/fullscreen-button";
 import type { Essence } from "@/lib/catalog";
+import { formatAED, toToman } from "@/lib/prices";
 import glasses from "@/data/glasses.json";
 
 const percentages = [15, 20, 30, 40, 50];
@@ -78,13 +79,24 @@ export default function PerfumeMaker({ essences }: { essences: Essence[] }) {
   const volume = (glass.size * percentage) / 100;
   const fixatorVolume = (glass.size * (100 - percentage)) / 100;
   const essence = essences[essenceIndex];
-  const unitPrice = (item: typeof essence) => rtl ? item.pricePerMlRial : item.pricePerMlCents;
-  const glassPrice = rtl ? glass.priceRial : glass.priceCents;
+  const unitPrice = (item: typeof essence) => rtl ? item.pricePerMlRial : item.pricePerMlFils;
+  const glassPrice = rtl ? glass.priceRial : glass.priceFils;
   const total = glassPrice + Math.round(glass.size * percentage * unitPrice(essence) / 100);
-  const currency = new Intl.NumberFormat(locale, {
-    style: "currency", currency: rtl ? "IRR" : "USD",
-  });
-  const price = (value: number) => currency.format(rtl ? value : value / 100);
+  const tomanAmount = (rials: number) => number(toToman(rials)).replaceAll("٬", ",");
+  const aedAmount = new Intl.NumberFormat("en-US", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format;
+  const totalRow = (
+    <div className="total-price mt-3 flex items-center justify-between border-t border-border pt-3 text-base font-bold">
+      <span>{t("total")}</span>
+      <output aria-label={t("total")} className="text-xl whitespace-nowrap">
+        {rtl ? (
+          <><bdi dir="ltr">{tomanAmount(total)}</bdi> {t("toman")}</>
+        ) : formatAED(total)}
+      </output>
+    </div>
+  );
   const scentName = (item: Essence) => language === "fa" ? item.nameFa : item.nameEn;
   const scent = scentName(essence);
   const name = customName ?? scent;
@@ -259,14 +271,7 @@ export default function PerfumeMaker({ essences }: { essences: Essence[] }) {
                 <dd>{ml(glass.size)}</dd>
               </div>
             </dl>
-            <div className="mt-3 flex items-center justify-between border-t border-border pt-3 font-bold">
-              <span>{t("total")}</span>
-              <span className="text-xl whitespace-nowrap">
-                {rtl ? (
-                  <><bdi dir="ltr">{number(total).replaceAll("٬", ",")}</bdi> {t("rial")}</>
-                ) : price(total)}
-              </span>
-            </div>
+            {totalRow}
           </section>
         )}
         {carousel && (
@@ -300,7 +305,10 @@ export default function PerfumeMaker({ essences }: { essences: Essence[] }) {
               ) : (
                 <>
                   <span className="max-w-full whitespace-normal wrap-anywhere leading-tight">{scentName(option)}</span>
-                  <small>{t("unitPrice", { price: price(unitPrice(option)) })}</small>
+                  <span className="essence-price">
+                    <bdi dir="ltr">{rtl ? tomanAmount(option.pricePerMlRial) : aedAmount(option.pricePerMlFils / 100)}</bdi>
+                    <small>{t("unitPrice")}</small>
+                  </span>
                 </>
               )}
               {choosingGlass && i === index && (
@@ -362,6 +370,7 @@ export default function PerfumeMaker({ essences }: { essences: Essence[] }) {
                 </button>
               ))}
             </div>
+            {totalRow}
           </section>
         )}
         {choosingLanguage && (

@@ -7,7 +7,7 @@ import { randomUUID } from "node:crypto";
 export type Essence = {
   nameEn: string;
   nameFa: string;
-  pricePerMlCents: number;
+  pricePerMlFils: number;
   pricePerMlRial: number;
 };
 
@@ -19,19 +19,28 @@ export const needsStorage = process.env.VERCEL === "1" && !useBlob;
 type Catalog = { items: Essence[]; version: string | null };
 export class CatalogConflict extends Error {}
 
+// Older Blob catalogs keep their numeric prices when switching to AED.
+function parseCatalog(source: string): Essence[] {
+  const items = JSON.parse(source);
+  if (!Array.isArray(items)) throw new Error("Invalid catalog");
+  return items.map(({ pricePerMlCents, ...item }) => ({
+    ...item,
+    pricePerMlFils: item.pricePerMlFils ?? pricePerMlCents,
+  }));
+}
+
 export async function readCatalog(): Promise<Catalog> {
   if (useBlob) {
     const result = await get(pathname, { access: "private", useCache: false });
     if (result) {
       if (!result.stream || !result.blob.etag) throw new Error("Incomplete catalog response");
-      const items = await new Response(result.stream).json();
-      if (!Array.isArray(items)) throw new Error("Invalid catalog");
+      const items = parseCatalog(await new Response(result.stream).text());
       return { items, version: result.blob.etag };
     }
     // A new store starts with the deployed catalog until the first admin save.
   }
   const source = readFileSync(file, "utf8");
-  return { items: JSON.parse(source), version: useBlob ? null : source };
+  return { items: parseCatalog(source), version: useBlob ? null : source };
 }
 
 export async function saveCatalog({ items, version }: Catalog) {

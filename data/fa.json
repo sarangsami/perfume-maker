@@ -14,7 +14,7 @@
     "green": "سبز", "red": "قرمز", "black": "مشکی", "blue": "آبی",
     "purple": "بنفش", "pink": "صورتی", "orange": "نارنجی", "yellow": "زرد"
   },
-  "unitPrice": "{{price}} / میلی‌لیتر",
+  "unitPrice": "تومان / میلی‌لیتر",
   "bottleType": "شیشه",
   "progress": "مراحل ساخت عطر",
   "preview": "پیش‌نمایش شیشه",
@@ -34,7 +34,7 @@
   "fixator": "محلول عطر سازی",
   "addingFixator": "در حال افزودن محلول عطر سازی…",
   "total": "قیمت کل",
-  "rial": "ریال",
+  "toman": "تومان",
   "glassSize": "حجم شیشه",
   "amount": "مقدار اسانس",
   "percentage": "درصد اسانس",
