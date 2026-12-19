@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
 import { FillingPump, MixedLiquid } from "@/components/filling-pump";
 import { BottleLabel } from "@/components/bottle-label";
+import { FullscreenButton } from "@/components/fullscreen-button";
 import type { Essence } from "@/lib/catalog";
 import glasses from "@/data/glasses.json";
 
@@ -364,6 +365,7 @@ export default function PerfumeMaker({ essences }: { essences: Essence[] }) {
           </section>
         )}
         {choosingLanguage && (
+          <div className="flex items-center gap-3">
           <div className="theme-picker" role="group" aria-label={t("appearance")}>
             {(["light", "dark"] as const).map((mode) => {
               const Icon = themes[mode];
@@ -386,6 +388,8 @@ export default function PerfumeMaker({ essences }: { essences: Essence[] }) {
                 </Button>
               );
             })}
+          </div>
+          <FullscreenButton label={t("fullscreen")} error={t("fullscreenError")} />
           </div>
         )}
         <div className="actions">

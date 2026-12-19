@@ -1,6 +1,8 @@
 {
   "language": "English",
   "appearance": "Appearance",
+  "fullscreen": "Enter fullscreen",
+  "fullscreenError": "This browser blocked fullscreen mode.",
   "light": "Light",
   "dark": "Dark",
   "steps": ["Language", "Essence", "Glass", "Blend", "Label", "Done"],

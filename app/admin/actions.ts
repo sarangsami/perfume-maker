@@ -3,12 +3,10 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { readCatalog, saveCatalog } from "@/lib/catalog";
-import { createSession, endSession, signedIn } from "./session";
+import { createSession, endSession, signedIn, validCredentials } from "./session";
 
 export async function login(_: string, form: FormData) {
-  const { ADMIN_USERNAME, ADMIN_PASSWORD } = process.env;
-  if (!ADMIN_USERNAME || !ADMIN_PASSWORD) return "Admin access is not configured.";
-  if (form.get("username") !== ADMIN_USERNAME || form.get("password") !== ADMIN_PASSWORD) {
+  if (!validCredentials(form)) {
     return "Incorrect username or password.";
   }
   await createSession();
