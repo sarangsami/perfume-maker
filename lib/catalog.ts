@@ -1,5 +1,5 @@
 import "server-only";
-import { get, put } from "@vercel/blob";
+import { get, head, put } from "@vercel/blob";
 import { readFileSync, renameSync, writeFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { randomUUID } from "node:crypto";
@@ -31,7 +31,12 @@ function parseCatalog(source: string): Essence[] {
 
 export async function readCatalog(): Promise<Catalog> {
   if (useBlob) {
-    const result = await get(pathname, { access: "private", useCache: false });
+    const result = await get(pathname, {
+      access: "private",
+      useCache: false,
+      // Compression can turn the storage ETag into a weak HTTP validator.
+      headers: { "Accept-Encoding": "identity" },
+    });
     if (result) {
       if (!result.stream || !result.blob.etag) throw new Error("Incomplete catalog response");
       const items = parseCatalog(await new Response(result.stream).text());
@@ -47,6 +52,12 @@ export async function saveCatalog({ items, version }: Catalog) {
   const rows = items.map((item) => `  ${JSON.stringify(item)}`);
   const json = `[\n${rows.join(",\n")}\n]\n`;
   if (useBlob) {
+    if (version?.startsWith("W/")) {
+      const { etag } = await head(pathname);
+      // Never use a newer version to authorize a write based on older data.
+      if (etag !== version.slice(2)) throw new CatalogConflict();
+      version = etag;
+    }
     await put(pathname, json, {
       access: "private",
       contentType: "application/json",
