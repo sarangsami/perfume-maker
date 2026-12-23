@@ -11,7 +11,6 @@ const eslintConfig = defineConfig([
     ".next/**",
     "out/**",
     "build/**",
-    "public/ipad.js",
     "next-env.d.ts",
   ]),
 ]);

@@ -14,7 +14,7 @@ export function MixedLiquid({ color, glass, percentage }: PumpProps) {
       className={color ? "liquid mixed" : "liquid mixed water"}
       style={{
         color: color ?? undefined,
-        top: `${neck + 5}%`, left: `${side}%`, right: `${side}%`, bottom: `${base}%`,
+        inset: `${neck + 5}% ${side}% ${base}%`,
         "--mixed-opacity": 0.53 + 0.27 * percentage / 100,
         opacity: "var(--mixed-opacity)",
       } as CSSProperties}
@@ -71,10 +71,10 @@ export function FillingPump({ color, glass, percentage, onMixed }: PumpProps & {
           <path id="pipe" d="M37 66 H56 C85 66 64 16 96 16 H110 Q130 16 130 36 V58" />
         </defs>
         <g fill="none">
-          <use href="#pipe" xlinkHref="#pipe" stroke="#847963" strokeWidth="12" />
-          <use href="#pipe" xlinkHref="#pipe" stroke="#ede7d7" strokeWidth="10" />
-          <use href="#pipe" xlinkHref="#pipe" stroke="currentColor" strokeWidth="7" />
-          <use href="#pipe" xlinkHref="#pipe" stroke="white" opacity=".65" strokeWidth="2" y="-2" />
+          <use href="#pipe" stroke="#847963" strokeWidth="12" />
+          <use href="#pipe" stroke="#ede7d7" strokeWidth="10" />
+          <use href="#pipe" stroke="currentColor" strokeWidth="7" />
+          <use href="#pipe" stroke="white" opacity=".65" strokeWidth="2" y="-2" />
         </g>
         <g fill="url(#brass)">
           <g className="piston">

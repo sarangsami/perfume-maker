@@ -169,7 +169,7 @@ export default function PerfumeMaker({ essences }: { essences: Essence[] }) {
               }
             }}
           >
-            <div className="bottle" data-aspect={glass.aspect} aria-live="polite" style={{ aspectRatio: glass.aspect }}>
+            <div className="bottle" aria-live="polite" style={{ aspectRatio: glass.aspect }}>
               <motion.div
                 key={glass.size}
                 className="relative size-full"
