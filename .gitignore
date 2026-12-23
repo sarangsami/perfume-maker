@@ -19,6 +19,7 @@
 
 # production
 /build
+/public/ipad.*
 
 # misc
 .DS_Store

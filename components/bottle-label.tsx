@@ -15,14 +15,24 @@ export function BottleLabel({ name, glass }: LabelProps) {
     // Fit long names and different scripts inside the printable area.
     function fit() {
       if (!element) return;
+      const unit = CSS.supports("font-size", "1cqw") ? "cqw" : "px";
+      const scale = unit === "px" ? element.parentElement!.clientWidth / 100 : 1;
       let size = 8.6;
-      element.style.fontSize = `${size}cqw`;
+      element.style.fontSize = `${size * scale}${unit}`;
       while (size > 2 && (element.scrollHeight > element.clientHeight || element.scrollWidth > element.clientWidth)) {
         size -= 0.25;
-        element.style.fontSize = `${size}cqw`;
+        element.style.fontSize = `${size * scale}${unit}`;
       }
     }
     fit();
+    if (typeof ResizeObserver === "undefined") {
+      const frame = requestAnimationFrame(fit);
+      window.addEventListener("resize", fit);
+      return () => {
+        cancelAnimationFrame(frame);
+        window.removeEventListener("resize", fit);
+      };
+    }
     const observer = new ResizeObserver(fit);
     observer.observe(element);
     return () => observer.disconnect();
